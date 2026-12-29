@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuaderno Interactivo Think Ahead 1</title>
+  <style>
+    :root {
+      --bg-base: #121214;
+      --bg-surface: #1c1c21;
+      --bg-elevated: #24242b;
+      --bg-hover: #2d2d36;
+      --border: #32323d;
+      --text-main: #f3f4f6;
+      --text-muted: #a1a1aa;
+      --accent: #ff7a18;
+      --accent-hover: #ff9a3c;
+      --accent-soft: rgba(255, 122, 24, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.14);
+      --warn: #eab308;
+      --warn-soft: rgba(234, 179, 8, 0.14);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .topbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      display: inline-block;
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .stat-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.8rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .stat-pill strong {
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #121214;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin: 1.1rem 0;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: var(--radius-md);
+      padding: 0.78rem 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn span {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      opacity: 0.82;
+      margin-top: 0.15rem;
+    }
+
+    .tab-btn:hover {
+      border-color: #4b4b5a;
+      color: var(--text-main);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid rgba(255, 122, 24, 0.38);
+    }
+
+    .badge-warn {
+      background: var(--warn-soft);
+      color: #fde047;
+      border-color: rgba(234, 179, 8, 0.38);
+    }
+
+    .badge-type {
+      background: var(--bg-hover);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .tip-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+    }
+
+    .tip-box h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.95rem;
+      color: var(--accent-hover);
+    }
+
+    .tip-box ul {
+      margin: 0.35rem 0 0;
+      padding-left: 1.15rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .tip-box li {
+      margin-bottom: 0.3rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.55rem;
+    }
+
+    .demo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .demo-table th,
+    .demo-table td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+    }
+
+    .demo-table th {
+      background: var(--bg-hover);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .demo-table td {
+      color: var(--text-muted);
+    }
+
+    .vocab-group {
+      margin-top: 0.85rem;
+    }
+
+    .vocab-group h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.94rem;
+      color: var(--accent-hover);
+    }
+
+    .vocab-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .vocab-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.68rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .vocab-pill strong {
+      color: var(--text-main);
+    }
+
+    .level-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .level-btn {
+      appearance: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .level-btn small {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      opacity: 0.82;
+      margin-top: 0.15rem;
+    }
+
+    .level-btn:hover {
+      border-color: #4b4b5a;
+      color: var(--text-main);
+    }
+
+    .level-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .progress-wrap {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.95rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .progress-meta strong {
+      color: var(--text-main);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-base);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .exercise-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .exercise-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .exercise-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .sentence {
+      margin: 0 0 0.75rem;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .blank {
+      display: inline-block;
+      min-width: 78px;
+      text-align: center;
+      padding: 0.05rem 0.45rem;
+      border-bottom: 2px solid var(--accent);
+      color: var(--accent-hover);
+      font-weight: 700;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .opt-btn {
+      appearance: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.52rem 0.88rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .opt-btn.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    .opt-btn.wrong {
+      background: var(--err-soft);
+      border-color: var(--err);
+      color: #fca5a5;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .text-input {
+      flex: 1 1 240px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 0.58rem 0.82rem;
+      font-size: 0.94rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .text-input.correct {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: #bbf7d0;
+    }
+
+    .text-input.wrong {
+      border-color: var(--err);
+      background: var(--err-soft);
+      color: #fecaca;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 0.65rem;
+      padding: 0.6rem 0.82rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.ok {
+      background: var(--ok-soft);
+      border: 1px solid rgba(34, 197, 94, 0.42);
+      color: #bbf7d0;
+    }
+
+    .feedback.err {
+      background: var(--err-soft);
+      border: 1px solid rgba(239, 68, 68, 0.42);
+      color: #fecaca;
+    }
+
+    .match-grid,
+    .vocab-match-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .match-col-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0 0 0.15rem;
+    }
+
+    .match-item {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.72rem 0.9rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .match-item:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+
+    .match-item.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .match-item.matched {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: #86efac;
+      cursor: default;
+    }
+
+    .match-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.9rem;
+    }
+
+    .vocab-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin: 0.65rem 0 1rem;
+    }
+
+    .vocab-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.95rem;
+      font-size: 0.92rem;
+    }
+
+    .vocab-chip strong {
+      color: var(--accent-hover);
+    }
+
+    .mini-check {
+      border-top: 1px solid var(--border);
+      margin-top: 1rem;
+      padding-top: 1rem;
+    }
+
+    @media (max-width: 780px) {
+      .tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .level-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .tabs,
+      .match-grid,
+      .vocab-match-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1><span class="brand-dot" aria-hidden="true"></span>Cuaderno Interactivo Think Ahead 1</h1>
+        <p class="subtitle">Burlington Books · Módulos 1, 2 y 3 (solo contenidos confirmados)</p>
+      </div>
+      <div class="hud">
+        <div class="stat-pill">Aciertos: <strong id="score-val">0</strong></div>
+        <div class="stat-pill">Racha: <strong id="streak-val">0</strong></div>
+        <button type="button" class="btn btn-accent" id="reset-all-btn">Reiniciar todo</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Secciones del cuaderno">
+      <button type="button" class="tab-btn" id="tab-1" role="tab" aria-selected="true" aria-controls="panel-1">
+        Trucos y Vocabulario
+        <span>Reglas clave, tabla y listas</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-2" role="tab" aria-selected="false" aria-controls="panel-2">
+        Módulos 1 y 2: Práctica Progresiva
+        <span>3 niveles · 18 ejercicios</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-3" role="tab" aria-selected="false" aria-controls="panel-3">
+        Vocabulario (Unir y Seleccionar)
+        <span>Ejercicios A y B</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-4" role="tab" aria-selected="false" aria-controls="panel-4">
+        Módulo 3 (Sección 3A)
+        <span>Solo cloud y cloudy</span>
+      </button>
+    </nav>
+
+    <section id="panel-1" class="panel active" role="tabpanel" aria-labelledby="tab-1">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge">Trucos gramaticales</span>
+        </div>
+        <div class="tips-grid">
+          <div class="tip-box">
+            <h3>Present Simple vs. Present Continuous</h3>
+            <ul>
+              <li><strong>Present Simple</strong> (calendario/agenda): rutinas, hábitos y hechos generales. Con <em>he/she/it</em> añade <strong>-s/-es</strong> en afirmativa.</li>
+              <li><strong>Present Continuous</strong> (foto del momento): acciones en curso o temporales (<em>am/is/are + verbo-ing</em>).</li>
+              <li><strong>Señales Simple:</strong> <em>always, usually, often, sometimes, never, every day, on Mondays</em>.</li>
+              <li><strong>Señales Continuous:</strong> <em>now, right now, at the moment, today, Look!, Listen!</em></li>
+            </ul>
+          </div>
+          <div class="tip-box">
+            <h3>To be vs. Have got</h3>
+            <ul>
+              <li><strong>To be</strong> (<em>am / is / are</em>): identidad, altura, edad, carácter o estado. Ej.: <em>She is tall.</em></li>
+              <li><strong>Have got</strong> (<em>have got / has got</em>): rasgos físicos o posesión. Ej.: <em>She has got blue eyes.</em></li>
+            </ul>
+          </div>
+          <div class="tip-box">
+            <h3>Pronombres personales vs. posesivos</h3>
+            <ul>
+              <li><strong>Personales (sujeto):</strong> <em>I, you, he, she, it, we, they</em>. Van antes del verbo.</li>
+              <li><strong>Adjetivos posesivos:</strong> <em>my, your, his, her, its, our, their</em>. Van delante de un sustantivo (<em>her eyes</em>).</li>
+            </ul>
+          </div>
+          <div class="tip-box">
+            <h3>Sección 3A: cloud vs. cloudy</h3>
+            <ul>
+              <li><strong>cloud</strong> (sustantivo = nube): lleva artículo o determinante (<em>a cloud, that cloud, clouds</em>).</li>
+              <li><strong>cloudy</strong> (adjetivo = nublado): va tras <em>to be</em> (<em>It is cloudy</em>) o antes de un sustantivo (<em>a cloudy day</em>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tip-box" style="margin-top: 0.75rem;">
+          <h3>Tabla de demostrativos (this / that / these / those)</h3>
+          <div class="table-wrap">
+            <table class="demo-table">
+              <thead>
+                <tr>
+                  <th>Distancia</th>
+                  <th>Singular (1 cosa)</th>
+                  <th>Plural (2 o más)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Cerca</strong> (<em>here</em>)</td>
+                  <td><strong>this</strong> (este/a)</td>
+                  <td><strong>these</strong> (estos/as)</td>
+                </tr>
+                <tr>
+                  <td><strong>Lejos</strong> (<em>over there</em>)</td>
+                  <td><strong>that</strong> (ese/a, aquel/la)</td>
+                  <td><strong>those</strong> (esos/as, aquellos/as)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="badge">Vocabulario para recordar</span>
+        </div>
+        <div class="vocab-group">
+          <h3>Módulo 1 · Descripción física</h3>
+          <div class="vocab-list">
+            <span class="vocab-pill"><strong>tall</strong> · alto/a</span>
+            <span class="vocab-pill"><strong>short</strong> · bajo/a</span>
+            <span class="vocab-pill"><strong>long hair</strong> · pelo largo</span>
+            <span class="vocab-pill"><strong>short hair</strong> · pelo corto</span>
+            <span class="vocab-pill"><strong>straight</strong> · liso</span>
+            <span class="vocab-pill"><strong>curly</strong> · rizado</span>
+            <span class="vocab-pill"><strong>dark</strong> · oscuro</span>
+            <span class="vocab-pill"><strong>fair</strong> · claro/rubio</span>
+            <span class="vocab-pill"><strong>blue / brown / green eyes</strong> · ojos</span>
+            <span class="vocab-pill"><strong>glasses</strong> · gafas</span>
+          </div>
+        </div>
+        <div class="vocab-group">
+          <h3>Módulo 1 · Actividades y rutinas diarias</h3>
+          <div class="vocab-list">
+            <span class="vocab-pill"><strong>get up</strong> · levantarse</span>
+            <span class="vocab-pill"><strong>have breakfast</strong> · desayunar</span>
+            <span class="vocab-pill"><strong>go to school</strong> · ir al colegio/instituto</span>
+            <span class="vocab-pill"><strong>have lunch</strong> · comer</span>
+            <span class="vocab-pill"><strong>do homework</strong> · hacer deberes</span>
+            <span class="vocab-pill"><strong>play football</strong> · jugar al fútbol</span>
+            <span class="vocab-pill"><strong>watch TV</strong> · ver la tele</span>
+            <span class="vocab-pill"><strong>have a shower</strong> · ducharse</span>
+            <span class="vocab-pill"><strong>go to bed</strong> · irse a la cama</span>
+          </div>
+        </div>
+        <div class="vocab-group">
+          <h3>Módulo 3A · Tiempo atmosférico (confirmado)</h3>
+          <div class="vocab-list">
+            <span class="vocab-pill"><strong>cloud</strong> · nube (sustantivo)</span>
+            <span class="vocab-pill"><strong>cloudy</strong> · nublado (adjetivo)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-2" class="panel" role="tabpanel" aria-labelledby="tab-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge">Módulos 1 y 2 · Práctica Progresiva</span>
+          <span class="subtitle" style="margin: 0;">Avanza de Básico a Avanzado</span>
+        </div>
+
+        <div class="level-bar" role="group" aria-label="Selector de dificultad">
+          <button type="button" class="level-btn active" data-level="1">
+            Nivel 1 · Básico
+            <small>Demostrativos, to be/have got, pronombres y -s</small>
+          </button>
+          <button type="button" class="level-btn" data-level="2">
+            Nivel 2 · Intermedio
+            <small>Contraste Simple/Continuous, do/does y am/is/are</small>
+          </button>
+          <button type="button" class="level-btn" data-level="3">
+            Nivel 3 · Avanzado
+            <small>Completar escribiendo, errores y transformación</small>
+          </button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="level-progress-label">Nivel 1 · Básico: 0 / 6 completados</span>
+            <strong id="level-progress-pct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="level-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="badge" id="level-card-title">Nivel 1 · Básico</span>
+        </div>
+        <div id="progressive-container"></div>
+      </div>
+    </section>
+
+    <section id="panel-3" class="panel" role="tabpanel" aria-labelledby="tab-3">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge">Ejercicio A · Unir vocabulario</span>
+          <span class="subtitle" style="margin: 0;">8 parejas inglés — español</span>
+        </div>
+        <p class="subtitle" style="margin: 0;">Empareja cada término en inglés con su significado correcto en español.</p>
+        <div class="vocab-match-grid">
+          <div class="match-col" id="vocab-en-col">
+            <p class="match-col-title">Inglés</p>
+          </div>
+          <div class="match-col" id="vocab-es-col">
+            <p class="match-col-title">Español</p>
+          </div>
+        </div>
+        <div class="match-toolbar">
+          <div id="vocab-match-feedback" class="feedback" style="margin: 0;" role="status"></div>
+          <button type="button" class="btn" id="reset-vocab-match-btn">Reiniciar Ejercicio A</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="badge">Ejercicio B · Seleccionar en contexto</span>
+        </div>
+        <div id="vocab-select-exercises"></div>
+      </div>
+    </section>
+
+    <section id="panel-4" class="panel" role="tabpanel" aria-labelledby="tab-4">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge">Sección 3A · Vocabulario confirmado</span>
+          <span class="badge badge-warn">Resto del Módulo 3 pendiente de confirmar</span>
+        </div>
+        <p class="subtitle" style="margin: 0;">
+          En la sección 3A solo están confirmados los siguientes términos de tiempo atmosférico (<em>Weather</em>). El resto de gramática y vocabulario del Módulo 3 sigue pendiente de confirmar.
+        </p>
+
+        <div class="vocab-chips" aria-label="Vocabulario confirmado 3A">
+          <div class="vocab-chip"><strong>cloud</strong> — nube (sustantivo)</div>
+          <div class="vocab-chip"><strong>cloudy</strong> — nublado (adjetivo)</div>
+        </div>
+
+        <div class="mini-check">
+          <p class="sentence">
+            Repaso rápido 3A: «Look at that big grey <span class="blank" id="w3a-blank-1">_____</span>; the sky looks <span class="blank" id="w3a-blank-2">_____</span> today.»
+          </p>
+          <div class="options" id="w3a-options">
+            <button type="button" class="opt-btn" data-w3a="cloud / cloudy">cloud / cloudy</button>
+            <button type="button" class="opt-btn" data-w3a="cloudy / cloud">cloudy / cloud</button>
+          </div>
+          <div id="w3a-feedback" class="feedback" role="status"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="badge">Emparejamiento · Sección 3A</span>
+          <span class="badge badge-warn">Solo cloud y cloudy</span>
+        </div>
+        <p class="subtitle" style="margin: 0;">
+          Relaciona los dos términos confirmados de la sección 3A con su significado en español.
+        </p>
+        <div class="match-grid">
+          <div class="match-col" id="match-en-col">
+            <p class="match-col-title">Inglés (3A)</p>
+          </div>
+          <div class="match-col" id="match-es-col">
+            <p class="match-col-title">Español</p>
+          </div>
+        </div>
+        <div class="match-toolbar">
+          <div id="match-feedback" class="feedback" style="margin: 0;" role="status"></div>
+          <button type="button" class="btn" id="reset-match-btn">Reiniciar emparejamiento</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const LEVEL_META = {
+        1: "Nivel 1 · Básico",
+        2: "Nivel 2 · Intermedio",
+        3: "Nivel 3 · Avanzado"
+      };
+
+      const LEVEL_EXERCISES = {
+        1: [
+          {
+            id: "l1-1",
+            kind: "mcq",
+            tag: "Demostrativos",
+            prompt: "«<span class='blank'>_____</span> book in my hand is my English notebook.» (cerca, singular)",
+            options: ["This", "That", "These"],
+            answer: "This",
+            explain: "«This» se usa para 1 cosa (singular) que está cerca."
+          },
+          {
+            id: "l1-2",
+            kind: "mcq",
+            tag: "Demostrativos",
+            prompt: "«<span class='blank'>_____</span> shoes over there are very cool.» (lejos, plural)",
+            options: ["Those", "These", "That"],
+            answer: "Those",
+            explain: "«Those» se usa para varias cosas (plural) que están lejos (over there)."
+          },
+          {
+            id: "l1-3",
+            kind: "mcq",
+            tag: "To be vs. Have got",
+            prompt: "«My brother <span class='blank'>_____</span> very tall and he <span class='blank'>_____</span> green eyes.»",
+            options: ["is / has got", "has got / is", "are / have got"],
+            answer: "is / has got",
+            explain: "Usamos «to be» (is) para altura y «have got» (has got) para rasgos físicos."
+          },
+          {
+            id: "l1-4",
+            kind: "mcq",
+            tag: "Pronombres",
+            prompt: "«<span class='blank'>_____</span> sister plays basketball. <span class='blank'>_____</span> is very fast.»",
+            options: ["My / She", "I / Her", "Me / Hers"],
+            answer: "My / She",
+            explain: "«My» es adjetivo posesivo (delante de sister) y «She» es pronombre sujeto."
+          },
+          {
+            id: "l1-5",
+            kind: "mcq",
+            tag: "Present Simple (-s)",
+            prompt: "«Marta <span class='blank'>_____</span> up at seven o'clock on school days.»",
+            options: ["gets", "get", "getting"],
+            answer: "gets",
+            explain: "En 3.ª persona singular (Marta = she) añadimos -s al verbo en Present Simple."
+          },
+          {
+            id: "l1-6",
+            kind: "mcq",
+            tag: "Present Simple (-es)",
+            prompt: "«Leo usually <span class='blank'>_____</span> his homework before dinner.»",
+            options: ["does", "do", "is doing"],
+            answer: "does",
+            explain: "El verbo «do» en 3.ª persona singular de Present Simple añade -es: «does»."
+          }
+        ],
+        2: [
+          {
+            id: "l2-1",
+            kind: "mcq",
+            tag: "Simple vs. Continuous",
+            prompt: "«I usually <span class='blank'>_____</span> to school, but today I <span class='blank'>_____</span> by bus.»",
+            options: ["walk / am going", "am walking / go", "walks / am going"],
+            answer: "walk / am going",
+            explain: "«Usually» marca rutina (Present Simple); «today» marca una excepción temporal (Present Continuous)."
+          },
+          {
+            id: "l2-2",
+            kind: "mcq",
+            tag: "Present Continuous",
+            prompt: "«Look! Your dog <span class='blank'>_____</span> in the garden right now.»",
+            options: ["is running", "runs", "run"],
+            answer: "is running",
+            explain: "«Look!» y «right now» indican una acción en curso ahora mismo."
+          },
+          {
+            id: "l2-3",
+            kind: "mcq",
+            tag: "Negativa Present Simple",
+            prompt: "«Sarah <span class='blank'>_____</span> TV every day.»",
+            options: ["doesn't watch", "isn't watching", "don't watch"],
+            answer: "doesn't watch",
+            explain: "«Every day» indica hábito. En negativa con «she» usamos «doesn't» + verbo en base."
+          },
+          {
+            id: "l2-4",
+            kind: "mcq",
+            tag: "Interrogativa Simple",
+            prompt: "«<span class='blank'>_____</span> your friends play football on Mondays?»",
+            options: ["Do", "Does", "Are"],
+            answer: "Do",
+            explain: "«On Mondays» marca rutina y «your friends» es plural (they), así que preguntamos con «Do»."
+          },
+          {
+            id: "l2-5",
+            kind: "mcq",
+            tag: "Interrogativa Continuous",
+            prompt: "«<span class='blank'>_____</span> you <span class='blank'>_____</span> your homework at the moment?»",
+            options: ["Are / doing", "Do / do", "Is / doing"],
+            answer: "Are / doing",
+            explain: "«At the moment» pide Present Continuous; con «you» usamos «Are» + verbo en -ing."
+          },
+          {
+            id: "l2-6",
+            kind: "mcq",
+            tag: "Negativa Continuous",
+            prompt: "«Be quiet! We <span class='blank'>_____</span> now; we are studying.»",
+            options: ["aren't playing", "don't play", "isn't playing"],
+            answer: "aren't playing",
+            explain: "«Now» indica el momento presente y «we» lleva «aren't» + verbo en -ing."
+          }
+        ],
+        3: [
+          {
+            id: "l3-1",
+            kind: "input",
+            tag: "Completar verbo",
+            prompt: "Escribe la forma verbal correcta: «Every Saturday, Tom <span class='blank'>_____</span> (play) tennis with his dad.»",
+            placeholder: "Ej.: plays",
+            answers: ["plays"],
+            explain: "«Every Saturday» indica rutina (Present Simple) y «Tom» es 3.ª persona singular: «plays»."
+          },
+          {
+            id: "l3-2",
+            kind: "input",
+            tag: "Completar verbo",
+            prompt: "Escribe la forma verbal correcta: «Listen! They <span class='blank'>_____</span> (sing) our favourite song now.»",
+            placeholder: "Ej.: are singing",
+            answers: ["are singing"],
+            explain: "«Listen!» y «now» requieren Present Continuous con «they»: «are singing»."
+          },
+          {
+            id: "l3-3",
+            kind: "mcq",
+            tag: "Corrección de errores",
+            prompt: "Elige la frase gramaticalmente CORRECTA:",
+            options: [
+              "Does she like video games?",
+              "Does she likes video games?",
+              "Do she like video games?"
+            ],
+            answer: "Does she like video games?",
+            explain: "En preguntas con «does» la tercera persona no vuelve a añadir -s al verbo principal."
+          },
+          {
+            id: "l3-4",
+            kind: "mcq",
+            tag: "Corrección de errores",
+            prompt: "Elige la frase gramaticalmente CORRECTA:",
+            options: [
+              "Look! It is raining right now.",
+              "Look! It rains right now.",
+              "Look! It are raining right now."
+            ],
+            answer: "Look! It is raining right now.",
+            explain: "«Look!» y «right now» exigen Present Continuous con «it is»."
+          },
+          {
+            id: "l3-5",
+            kind: "input",
+            tag: "Transformación (a negativa)",
+            prompt: "Pasa a negativa (Present Simple): «She watches TV in the morning.» → «She <span class='blank'>_____</span> TV in the morning.»",
+            placeholder: "Ej.: doesn't watch",
+            answers: ["doesn't watch", "does not watch"],
+            explain: "La negativa de 3.ª persona singular usa «doesn't» (o «does not») + verbo base sin -es."
+          },
+          {
+            id: "l3-6",
+            kind: "input",
+            tag: "Transformación (a Continuous)",
+            prompt: "Cambia a Present Continuous (now): «I read a book.» → «I <span class='blank'>_____</span> a book now.»",
+            placeholder: "Ej.: am reading",
+            answers: ["am reading"],
+            explain: "En Present Continuous con «I» formamos «am» + verbo en -ing: «am reading»."
+          }
+        ]
+      };
+
+      const VOCAB_PAIRS = [
+        { id: "v1", en: "cloud", es: "nube" },
+        { id: "v2", en: "cloudy", es: "nublado" },
+        { id: "v3", en: "do homework", es: "hacer los deberes" },
+        { id: "v4", en: "curly hair", es: "pelo rizado" },
+        { id: "v5", en: "tall", es: "alto/a" },
+        { id: "v6", en: "go to bed", es: "irse a la cama" },
+        { id: "v7", en: "straight", es: "liso" },
+        { id: "v8", en: "have breakfast", es: "desayunar" }
+      ];
+
+      const VOCAB_SELECT_EXERCISES = [
+        {
+          id: "vs-1",
+          prompt: "1. Look at the sky! There is a big grey <span class='blank'>_____</span>.",
+          options: ["cloud", "cloudy"],
+          answer: "cloud",
+          explain: "«Cloud» es sustantivo (nube) y encaja tras «big grey»."
+        },
+        {
+          id: "vs-2",
+          prompt: "2. In the morning, I always <span class='blank'>_____</span> before going to school.",
+          options: ["have breakfast", "go to bed"],
+          answer: "have breakfast",
+          explain: "Antes de ir al colegio/instituto toca desayunar («have breakfast»)."
+        },
+        {
+          id: "vs-3",
+          prompt: "3. It is very <span class='blank'>_____</span> today, I can't see the sun.",
+          options: ["cloudy", "cloud"],
+          answer: "cloudy",
+          explain: "Tras «is very» necesitamos el adjetivo «cloudy» (nublado)."
+        },
+        {
+          id: "vs-4",
+          prompt: "4. My sister has got <span class='blank'>_____</span> hair; it isn't curly.",
+          options: ["straight", "tall"],
+          answer: "straight",
+          explain: "«Straight» describe el pelo liso; «tall» es para estatura."
+        },
+        {
+          id: "vs-5",
+          prompt: "5. On Tuesdays, we <span class='blank'>_____</span> at five o'clock after class.",
+          options: ["do homework", "blue eyes"],
+          answer: "do homework",
+          explain: "«Do homework» es la actividad; «blue eyes» es un rasgo físico."
+        }
+      ];
+
+      const WEATHER_PAIRS = [
+        { id: "w1", en: "cloud", es: "nube" },
+        { id: "w2", en: "cloudy", es: "nublado" }
+      ];
+
+      const state = {
+        score: 0,
+        streak: 0,
+        currentLevel: 1,
+        levelAnswered: {},
+        answeredVocabSelect: {},
+        answeredW3A: null,
+        selectedEn: null,
+        selectedEs: null,
+        matchedIds: new Set(),
+        shuffledEs: [],
+        vocabSelectedEn: null,
+        vocabSelectedEs: null,
+        vocabMatchedIds: new Set(),
+        vocabShuffledEs: []
+      };
+
+      const scoreEl = document.getElementById("score-val");
+      const streakEl = document.getElementById("streak-val");
+
+      function updateScore(isCorrect) {
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+        } else {
+          state.streak = 0;
+        }
+        scoreEl.textContent = String(state.score);
+        streakEl.textContent = String(state.streak);
+      }
+
+      function normalizeAnswer(text) {
+        return text.trim().toLowerCase().replace(/\s+/g, " ");
+      }
+
+      const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+      const panels = Array.from(document.querySelectorAll(".panel"));
+
+      tabButtons.forEach((btn, idx) => {
+        btn.addEventListener("click", () => {
+          tabButtons.forEach((b, i) => b.setAttribute("aria-selected", String(i === idx)));
+          panels.forEach((p, i) => p.classList.toggle("active", i === idx));
+        });
+      });
+
+      const levelButtons = Array.from(document.querySelectorAll(".level-btn"));
+      levelButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lvl = Number(btn.getAttribute("data-level"));
+          state.currentLevel = lvl;
+          levelButtons.forEach((b) => b.classList.toggle("active", Number(b.getAttribute("data-level")) === lvl));
+          renderProgressiveLevel();
+        });
+      });
+
+      function updateLevelProgress() {
+        const list = LEVEL_EXERCISES[state.currentLevel];
+        const done = list.filter((ex) => Boolean(state.levelAnswered[ex.id])).length;
+        const pct = Math.round((done / list.length) * 100);
+        document.getElementById("level-progress-label").textContent =
+          LEVEL_META[state.currentLevel] + ": " + done + " / " + list.length + " completados";
+        document.getElementById("level-progress-pct").textContent = pct + "%";
+        document.getElementById("level-progress-fill").style.width = pct + "%";
+        document.getElementById("level-card-title").textContent = LEVEL_META[state.currentLevel];
+      }
+
+      function renderProgressiveLevel() {
+        updateLevelProgress();
+        const container = document.getElementById("progressive-container");
+        container.innerHTML = "";
+        const items = LEVEL_EXERCISES[state.currentLevel];
+
+        items.forEach((item, index) => {
+          const wrap = document.createElement("div");
+          wrap.className = "exercise-item";
+
+          const top = document.createElement("div");
+          top.className = "exercise-top";
+          const num = document.createElement("strong");
+          num.style.fontSize = "0.86rem";
+          num.style.color = "var(--text-muted)";
+          num.textContent = "Ejercicio " + (index + 1);
+          const tag = document.createElement("span");
+          tag.className = "badge-type";
+          tag.textContent = item.tag;
+          top.appendChild(num);
+          top.appendChild(tag);
+          wrap.appendChild(top);
+
+          const saved = state.levelAnswered[item.id];
+          const p = document.createElement("p");
+          p.className = "sentence";
+          p.innerHTML = saved && item.prompt.indexOf("class='blank'") !== -1
+            ? item.prompt.replace(/class='blank'[^>]*>[^<]*/g, "class='blank'>" + saved.chosen)
+            : item.prompt;
+          wrap.appendChild(p);
+
+          if (item.kind === "mcq") {
+            const opts = document.createElement("div");
+            opts.className = "options";
+            item.options.forEach((opt) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "opt-btn";
+              btn.textContent = opt;
+              if (saved) {
+                btn.disabled = true;
+                if (opt === item.answer) btn.classList.add("correct");
+                else if (opt === saved.chosen && !saved.correct) btn.classList.add("wrong");
+              } else {
+                btn.addEventListener("click", () => {
+                  const isCorrect = opt === item.answer;
+                  state.levelAnswered[item.id] = { chosen: opt, correct: isCorrect };
+                  updateScore(isCorrect);
+                  renderProgressiveLevel();
+                });
+              }
+              opts.appendChild(btn);
+            });
+            wrap.appendChild(opts);
+          } else {
+            const row = document.createElement("div");
+            row.className = "input-row";
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "text-input";
+            input.placeholder = item.placeholder || "Escribe tu respuesta...";
+            input.setAttribute("aria-label", item.tag);
+
+            const checkBtn = document.createElement("button");
+            checkBtn.type = "button";
+            checkBtn.className = "btn btn-accent";
+            checkBtn.textContent = "Comprobar";
+
+            if (saved) {
+              input.value = saved.chosen;
+              input.disabled = true;
+              input.classList.add(saved.correct ? "correct" : "wrong");
+              checkBtn.disabled = true;
+            } else {
+              const submitInput = () => {
+                const raw = input.value.trim();
+                if (!raw) return;
+                const norm = normalizeAnswer(raw);
+                const isCorrect = item.answers.some((ans) => normalizeAnswer(ans) === norm);
+                state.levelAnswered[item.id] = { chosen: raw, correct: isCorrect };
+                updateScore(isCorrect);
+                renderProgressiveLevel();
+              };
+              checkBtn.addEventListener("click", submitInput);
+              input.addEventListener("keydown", (ev) => {
+                if (ev.key === "Enter") submitInput();
+              });
+            }
+
+            row.appendChild(input);
+            row.appendChild(checkBtn);
+            wrap.appendChild(row);
+          }
+
+          const fb = document.createElement("div");
+          fb.className = "feedback" + (saved ? " show " + (saved.correct ? "ok" : "err") : "");
+          if (saved) {
+            const expected = item.kind === "mcq" ? item.answer : item.answers[0];
+            fb.textContent = (saved.correct ? "¡Correcto! " : "Respuesta esperada: «" + expected + "». ") + item.explain;
+          }
+          wrap.appendChild(fb);
+          container.appendChild(wrap);
+        });
+      }
+
+      function renderSimpleMcqList(containerId, items, storeMap) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+        items.forEach((item) => {
+          const wrap = document.createElement("div");
+          wrap.className = "exercise-item";
+
+          const p = document.createElement("p");
+          p.className = "sentence";
+          const saved = storeMap[item.id];
+          p.innerHTML = saved ? item.prompt.replace(/class='blank'[^>]*>[^<]*/g, "class='blank'>" + saved.chosen) : item.prompt;
+          wrap.appendChild(p);
+
+          const opts = document.createElement("div");
+          opts.className = "options";
+          item.options.forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "opt-btn";
+            btn.textContent = opt;
+            if (saved) {
+              btn.disabled = true;
+              if (opt === item.answer) btn.classList.add("correct");
+              else if (opt === saved.chosen && !saved.correct) btn.classList.add("wrong");
+            } else {
+              btn.addEventListener("click", () => {
+                const isCorrect = opt === item.answer;
+                storeMap[item.id] = { chosen: opt, correct: isCorrect };
+                updateScore(isCorrect);
+                renderSimpleMcqList(containerId, items, storeMap);
+              });
+            }
+            opts.appendChild(btn);
+          });
+          wrap.appendChild(opts);
+
+          const fb = document.createElement("div");
+          fb.className = "feedback" + (saved ? " show " + (saved.correct ? "ok" : "err") : "");
+          if (saved) {
+            fb.textContent = (saved.correct ? "¡Correcto! " : "Revisa la respuesta (" + item.answer + "). ") + item.explain;
+          }
+          wrap.appendChild(fb);
+          container.appendChild(wrap);
+        });
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function initVocabMatch() {
+        state.vocabSelectedEn = null;
+        state.vocabSelectedEs = null;
+        state.vocabMatchedIds = new Set();
+        state.vocabShuffledEs = shuffleArray(VOCAB_PAIRS);
+        const fb = document.getElementById("vocab-match-feedback");
+        fb.className = "feedback";
+        fb.textContent = "";
+        renderVocabMatch();
+      }
+
+      function renderVocabMatch() {
+        const enCol = document.getElementById("vocab-en-col");
+        const esCol = document.getElementById("vocab-es-col");
+        const fb = document.getElementById("vocab-match-feedback");
+
+        enCol.querySelectorAll(".match-item").forEach((el) => el.remove());
+        esCol.querySelectorAll(".match-item").forEach((el) => el.remove());
+
+        VOCAB_PAIRS.forEach((pair) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "match-item";
+          btn.textContent = pair.en;
+          if (state.vocabMatchedIds.has(pair.id)) {
+            btn.classList.add("matched");
+            btn.disabled = true;
+          } else if (state.vocabSelectedEn === pair.id) {
+            btn.classList.add("selected");
+          }
+          btn.addEventListener("click", () => {
+            state.vocabSelectedEn = pair.id;
+            evaluateVocabMatch();
+          });
+          enCol.appendChild(btn);
+        });
+
+        state.vocabShuffledEs.forEach((pair) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "match-item";
+          btn.textContent = pair.es;
+          if (state.vocabMatchedIds.has(pair.id)) {
+            btn.classList.add("matched");
+            btn.disabled = true;
+          } else if (state.vocabSelectedEs === pair.id) {
+            btn.classList.add("selected");
+          }
+          btn.addEventListener("click", () => {
+            state.vocabSelectedEs = pair.id;
+            evaluateVocabMatch();
+          });
+          esCol.appendChild(btn);
+        });
+
+        if (state.vocabMatchedIds.size === VOCAB_PAIRS.length) {
+          fb.className = "feedback show ok";
+          fb.textContent = "¡Completado! Has emparejado las 8 palabras del Ejercicio A.";
+        }
+      }
+
+      function evaluateVocabMatch() {
+        const fb = document.getElementById("vocab-match-feedback");
+        if (!state.vocabSelectedEn || !state.vocabSelectedEs) {
+          renderVocabMatch();
+          return;
+        }
+        if (state.vocabSelectedEn === state.vocabSelectedEs) {
+          state.vocabMatchedIds.add(state.vocabSelectedEn);
+          updateScore(true);
+          state.vocabSelectedEn = null;
+          state.vocabSelectedEs = null;
+          renderVocabMatch();
+        } else {
+          updateScore(false);
+          fb.className = "feedback show err";
+          fb.textContent = "No coinciden esas parejas. Inténtalo de nuevo.";
+          state.vocabSelectedEn = null;
+          state.vocabSelectedEs = null;
+          renderVocabMatch();
+        }
+      }
+
+      document.getElementById("reset-vocab-match-btn").addEventListener("click", initVocabMatch);
+
+      function renderW3A() {
+        const b1 = document.getElementById("w3a-blank-1");
+        const b2 = document.getElementById("w3a-blank-2");
+        const fb = document.getElementById("w3a-feedback");
+        const buttons = Array.from(document.querySelectorAll("#w3a-options .opt-btn"));
+
+        b1.textContent = "_____";
+        b2.textContent = "_____";
+        fb.className = "feedback";
+        fb.textContent = "";
+
+        buttons.forEach((btn) => {
+          const val = btn.getAttribute("data-w3a");
+          btn.classList.remove("correct", "wrong");
+          btn.disabled = Boolean(state.answeredW3A);
+          if (state.answeredW3A) {
+            if (val === "cloud / cloudy") btn.classList.add("correct");
+            else if (val === state.answeredW3A.chosen && !state.answeredW3A.correct) btn.classList.add("wrong");
+          }
+        });
+
+        if (state.answeredW3A) {
+          const parts = state.answeredW3A.chosen.split(" / ");
+          b1.textContent = parts[0] || "_____";
+          b2.textContent = parts[1] || "_____";
+          fb.className = "feedback show " + (state.answeredW3A.correct ? "ok" : "err");
+          fb.textContent = state.answeredW3A.correct
+            ? "¡Correcto! «Cloud» es nube (sustantivo) y «cloudy» es nublado (adjetivo)."
+            : "Revisa el orden: primero «cloud» (nube) y luego «cloudy» (nublado).";
+        }
+      }
+
+      document.querySelectorAll("#w3a-options .opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.answeredW3A) return;
+          const chosen = btn.getAttribute("data-w3a");
+          const isCorrect = chosen === "cloud / cloudy";
+          state.answeredW3A = { chosen, correct: isCorrect };
+          updateScore(isCorrect);
+          renderW3A();
+        });
+      });
+
+      function initMatch() {
+        state.selectedEn = null;
+        state.selectedEs = null;
+        state.matchedIds = new Set();
+        state.shuffledEs = shuffleArray(WEATHER_PAIRS);
+        const fb = document.getElementById("match-feedback");
+        fb.className = "feedback";
+        fb.textContent = "";
+        renderMatch();
+      }
+
+      function renderMatch() {
+        const enCol = document.getElementById("match-en-col");
+        const esCol = document.getElementById("match-es-col");
+        const fb = document.getElementById("match-feedback");
+
+        enCol.querySelectorAll(".match-item").forEach((el) => el.remove());
+        esCol.querySelectorAll(".match-item").forEach((el) => el.remove());
+
+        WEATHER_PAIRS.forEach((pair) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "match-item";
+          btn.textContent = pair.en;
+          if (state.matchedIds.has(pair.id)) {
+            btn.classList.add("matched");
+            btn.disabled = true;
+          } else if (state.selectedEn === pair.id) {
+            btn.classList.add("selected");
+          }
+          btn.addEventListener("click", () => {
+            state.selectedEn = pair.id;
+            evaluateMatch();
+          });
+          enCol.appendChild(btn);
+        });
+
+        state.shuffledEs.forEach((pair) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "match-item";
+          btn.textContent = pair.es;
+          if (state.matchedIds.has(pair.id)) {
+            btn.classList.add("matched");
+            btn.disabled = true;
+          } else if (state.selectedEs === pair.id) {
+            btn.classList.add("selected");
+          }
+          btn.addEventListener("click", () => {
+            state.selectedEs = pair.id;
+            evaluateMatch();
+          });
+          esCol.appendChild(btn);
+        });
+
+        if (state.matchedIds.size === WEATHER_PAIRS.length) {
+          fb.className = "feedback show ok";
+          fb.textContent = "¡Completado! Has emparejado los 2 términos confirmados de la sección 3A.";
+        }
+      }
+
+      function evaluateMatch() {
+        const fb = document.getElementById("match-feedback");
+        if (!state.selectedEn || !state.selectedEs) {
+          renderMatch();
+          return;
+        }
+        if (state.selectedEn === state.selectedEs) {
+          state.matchedIds.add(state.selectedEn);
+          updateScore(true);
+          state.selectedEn = null;
+          state.selectedEs = null;
+          renderMatch();
+        } else {
+          updateScore(false);
+          fb.className = "feedback show err";
+          fb.textContent = "No coinciden. Inténtalo de nuevo.";
+          state.selectedEn = null;
+          state.selectedEs = null;
+          renderMatch();
+        }
+      }
+
+      document.getElementById("reset-match-btn").addEventListener("click", initMatch);
+
+      document.getElementById("reset-all-btn").addEventListener("click", () => {
+        state.score = 0;
+        state.streak = 0;
+        state.levelAnswered = {};
+        state.answeredVocabSelect = {};
+        state.answeredW3A = null;
+        scoreEl.textContent = "0";
+        streakEl.textContent = "0";
+        renderProgressiveLevel();
+        renderSimpleMcqList("vocab-select-exercises", VOCAB_SELECT_EXERCISES, state.answeredVocabSelect);
+        renderW3A();
+        initMatch();
+        initVocabMatch();
+      });
+
+      renderProgressiveLevel();
+      renderSimpleMcqList("vocab-select-exercises", VOCAB_SELECT_EXERCISES, state.answeredVocabSelect);
+      renderW3A();
+      initMatch();
+      initVocabMatch();
+    })();
+  </script>
+</body>
+</html>
